@@ -10,11 +10,13 @@ import {
 } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { HttpError, request } from "../api/client.js";
 import useAuthStore from "../store/useAuthStore.js";
 
 const SignupPage = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const login = useAuthStore((state) => state.login);
   const [signupError, setSignupError] = useState(null);
@@ -30,28 +32,28 @@ const SignupPage = () => {
       username: (value) => {
         const trimmed = value.trim();
         if (!trimmed) {
-          return "Обязательное поле";
+          return t("validation.required");
         }
         if (trimmed.length < 3 || trimmed.length > 20) {
-          return "От 3 до 20 символов";
+          return t("validation.range");
         }
         return null;
       },
       password: (value) => {
         if (!value) {
-          return "Обязательное поле";
+          return t("validation.required");
         }
         if (value.length < 6) {
-          return "Не менее 6 символов";
+          return t("validation.minLength");
         }
         return null;
       },
       confirmPassword: (value, values) => {
         if (!value) {
-          return "Обязательное поле";
+          return t("validation.required");
         }
         if (value !== values.password) {
-          return "Пароли должны совпадать";
+          return t("validation.passwordMatch");
         }
         return null;
       },
@@ -70,9 +72,9 @@ const SignupPage = () => {
       navigate("/", { replace: true });
     } catch (error) {
       if (error instanceof HttpError && error.status === 409) {
-        setSignupError("Такой пользователь уже существует");
+        setSignupError(t("signup.userExists"));
       } else {
-        setSignupError("Ошибка соединения");
+        setSignupError(t("errors.network"));
       }
     } finally {
       setIsSubmitting(false);
@@ -83,15 +85,15 @@ const SignupPage = () => {
     <Container size="xs" py="xl">
       <Paper withBorder shadow="sm" p="xl" radius="md">
         <Title order={2} ta="center" mb="lg">
-          Регистрация
+          {t("signup.title")}
         </Title>
         <form onSubmit={form.onSubmit(handleSubmit)} noValidate>
           <Stack>
             <TextInput
               id="username"
               name="username"
-              label="Имя пользователя"
-              placeholder="От 3 до 20 символов"
+              label={t("signup.username")}
+              placeholder={t("signup.usernamePlaceholder")}
               autoComplete="username"
               disabled={isSubmitting}
               {...form.getInputProps("username")}
@@ -99,8 +101,8 @@ const SignupPage = () => {
             <PasswordInput
               id="password"
               name="password"
-              label="Пароль"
-              placeholder="Не менее 6 символов"
+              label={t("signup.password")}
+              placeholder={t("signup.passwordPlaceholder")}
               autoComplete="new-password"
               disabled={isSubmitting}
               {...form.getInputProps("password")}
@@ -108,8 +110,8 @@ const SignupPage = () => {
             <PasswordInput
               id="confirmPassword"
               name="confirmPassword"
-              label="Подтвердите пароль"
-              placeholder="Пароли должны совпадать"
+              label={t("signup.confirmPassword")}
+              placeholder={t("signup.confirmPasswordPlaceholder")}
               autoComplete="new-password"
               disabled={isSubmitting}
               {...form.getInputProps("confirmPassword")}
@@ -120,7 +122,7 @@ const SignupPage = () => {
               </Alert>
             )}
             <Button type="submit" fullWidth mt="sm" loading={isSubmitting}>
-              Зарегистрироваться
+              {t("signup.submit")}
             </Button>
           </Stack>
         </form>

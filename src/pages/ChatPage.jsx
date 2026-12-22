@@ -12,11 +12,13 @@ import {
 import { HttpError } from "../api/client.js";
 import ChannelModal from "../components/ChannelModal.jsx";
 import ChannelsList from "../components/ChannelsList.jsx";
+import { useTranslation } from "react-i18next";
 import MessagesBox from "../components/MessagesBox.jsx";
 import useAuthStore from "../store/useAuthStore.js";
 import useUiStore from "../store/useUiStore.js";
 
 const ChatPage = () => {
+  const { t } = useTranslation();
   const token = useAuthStore((state) => state.token);
   const username = useAuthStore((state) => state.username);
   const logout = useAuthStore((state) => state.logout);
@@ -111,7 +113,7 @@ const ChatPage = () => {
     return (
       <Container py="xl">
         <Alert color="red" role="alert">
-          Ошибка загрузки данных
+          {t("errors.loadFailed")}
         </Alert>
       </Container>
     );

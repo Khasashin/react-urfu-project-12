@@ -1,33 +1,24 @@
 import { Alert, Button, Group, Modal, Stack, Text, TextInput } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 
-const validateChannelName = (value, existingNames) => {
-  const trimmed = value.trim();
-  if (trimmed.length < 3 || trimmed.length > 20) {
-    return "От 3 до 20 символов";
-  }
-  if (existingNames.includes(trimmed)) {
-    return "Должно быть уникальным";
-  }
-  return null;
-};
-
-const ChannelNameForm = ({
-  initialName,
-  existingNames,
-  label,
-  submitLabel,
-  onSubmit,
-  onCancel,
-  isPending,
-  error,
-}) => {
+const ChannelNameForm = ({ initialName, existingNames, onSubmit, onCancel, isPending, error }) => {
+  const { t } = useTranslation();
   const inputRef = useRef(null);
   const form = useForm({
     initialValues: { name: initialName },
     validate: {
-      name: (value) => validateChannelName(value, existingNames),
+      name: (value) => {
+        const trimmed = value.trim();
+        if (trimmed.length < 3 || trimmed.length > 20) {
+          return t("validation.range");
+        }
+        if (existingNames.includes(trimmed)) {
+          return t("validation.unique");
+        }
+        return null;
+      },
     },
   });
 
@@ -48,22 +39,22 @@ const ChannelNameForm = ({
           data-autofocus
           id="channel-name"
           name="name"
-          label={label}
-          placeholder="Имя канала"
+          label={t("channels.nameLabel")}
+          placeholder={t("channels.namePlaceholder")}
           disabled={isPending}
           {...form.getInputProps("name")}
         />
         {error && (
           <Alert color="red" variant="light" role="alert">
-            Ошибка соединения
+            {t("errors.network")}
           </Alert>
         )}
         <Group justify="flex-end" gap="xs">
           <Button variant="default" onClick={onCancel} disabled={isPending}>
-            Отменить
+            {t("channels.cancel")}
           </Button>
           <Button type="submit" loading={isPending}>
-            {submitLabel}
+            {t("channels.submit")}
           </Button>
         </Group>
       </Stack>
@@ -81,18 +72,17 @@ const ChannelModal = ({
   isPending,
   error,
 }) => {
+  const { t } = useTranslation();
   const targetChannel = channels.find((item) => item.id === modal.channelId);
   const existingNames = channels.map((item) => item.name);
 
   if (modal.type === "add") {
     return (
-      <Modal opened onClose={onClose} title="Добавить канал" centered>
+      <Modal opened onClose={onClose} title={t("channels.addTitle")} centered>
         <ChannelNameForm
           key="add"
           initialName=""
           existingNames={existingNames}
-          label="Имя канала"
-          submitLabel="Отправить"
           onSubmit={onAdd}
           onCancel={onClose}
           isPending={isPending}
@@ -108,13 +98,11 @@ const ChannelModal = ({
       .map((item) => item.name);
 
     return (
-      <Modal opened onClose={onClose} title="Переименовать канал" centered>
+      <Modal opened onClose={onClose} title={t("channels.renameTitle")} centered>
         <ChannelNameForm
           key={targetChannel.id}
           initialName={targetChannel.name}
           existingNames={otherNames}
-          label="Имя канала"
-          submitLabel="Отправить"
           onSubmit={(name) => onRename(targetChannel.id, name)}
           onCancel={onClose}
           isPending={isPending}
@@ -126,20 +114,20 @@ const ChannelModal = ({
 
   if (modal.type === "remove" && targetChannel) {
     return (
-      <Modal opened onClose={onClose} title="Удалить канал" centered>
+      <Modal opened onClose={onClose} title={t("channels.removeTitle")} centered>
         <Stack>
-          <Text>Уверены?</Text>
+          <Text>{t("channels.confirmRemove")}</Text>
           {error && (
             <Alert color="red" variant="light" role="alert">
-              Ошибка соединения
+              {t("errors.network")}
             </Alert>
           )}
           <Group justify="flex-end" gap="xs">
             <Button variant="default" onClick={onClose} disabled={isPending}>
-              Отменить
+              {t("channels.cancel")}
             </Button>
             <Button color="red" onClick={() => onRemove(targetChannel.id)} loading={isPending}>
-              Удалить
+              {t("channels.remove")}
             </Button>
           </Group>
         </Stack>

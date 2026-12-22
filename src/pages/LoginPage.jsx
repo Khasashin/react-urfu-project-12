@@ -12,11 +12,13 @@ import {
 } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import { HttpError, request } from "../api/client.js";
 import useAuthStore from "../store/useAuthStore.js";
 
 const LoginPage = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const login = useAuthStore((state) => state.login);
   const [authError, setAuthError] = useState(null);
@@ -39,9 +41,9 @@ const LoginPage = () => {
       navigate("/", { replace: true });
     } catch (error) {
       if (error instanceof HttpError && error.status === 401) {
-        setAuthError("Неверные имя пользователя или пароль");
+        setAuthError(t("login.invalidCredentials"));
       } else {
-        setAuthError("Ошибка соединения");
+        setAuthError(t("errors.network"));
       }
     } finally {
       setIsSubmitting(false);
@@ -52,15 +54,15 @@ const LoginPage = () => {
     <Container size="xs" py="xl">
       <Paper withBorder shadow="sm" p="xl" radius="md">
         <Title order={2} ta="center" mb="lg">
-          Войти
+          {t("login.title")}
         </Title>
         <form onSubmit={form.onSubmit(handleSubmit)}>
           <Stack>
             <TextInput
               id="username"
               name="username"
-              label="Ваш ник"
-              placeholder="Ваш ник"
+              label={t("login.username")}
+              placeholder={t("login.username")}
               autoComplete="username"
               required
               error={Boolean(authError)}
@@ -70,8 +72,8 @@ const LoginPage = () => {
             <PasswordInput
               id="password"
               name="password"
-              label="Пароль"
-              placeholder="Пароль"
+              label={t("login.password")}
+              placeholder={t("login.password")}
               autoComplete="current-password"
               required
               error={Boolean(authError)}
@@ -84,14 +86,14 @@ const LoginPage = () => {
               </Alert>
             )}
             <Button type="submit" fullWidth mt="sm" loading={isSubmitting}>
-              Войти
+              {t("login.submit")}
             </Button>
           </Stack>
         </form>
         <Text ta="center" mt="md" size="sm">
-          {"Нет аккаунта? "}
+          {`${t("login.noAccount")} `}
           <Anchor component={Link} to="/signup">
-            Регистрация
+            {t("login.signupLink")}
           </Anchor>
         </Text>
       </Paper>

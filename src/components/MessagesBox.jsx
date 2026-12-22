@@ -11,8 +11,10 @@ import {
   TextInput,
 } from "@mantine/core";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 const MessagesBox = ({ channel, messages, onSend, isSending, sendError }) => {
+  const { t } = useTranslation();
   const [body, setBody] = useState("");
   const inputRef = useRef(null);
   const endRef = useRef(null);
@@ -47,7 +49,7 @@ const MessagesBox = ({ channel, messages, onSend, isSending, sendError }) => {
         <Box p="md" style={{ borderBottom: "1px solid var(--mantine-color-gray-3)" }}>
           <Text fw={700}>{channel ? `# ${channel.name}` : ""}</Text>
           <Text size="sm" c="dimmed">
-            {`${messages.length} сообщений`}
+            {t("messages.count", { count: messages.length })}
           </Text>
         </Box>
         <ScrollArea flex={1} p="md">
@@ -66,7 +68,7 @@ const MessagesBox = ({ channel, messages, onSend, isSending, sendError }) => {
         <Box p="md" style={{ borderTop: "1px solid var(--mantine-color-gray-3)" }}>
           {sendError && (
             <Alert color="red" variant="light" mb="xs" role="alert">
-              Ошибка соединения
+              {t("errors.network")}
             </Alert>
           )}
           <form onSubmit={handleSubmit}>
@@ -74,14 +76,14 @@ const MessagesBox = ({ channel, messages, onSend, isSending, sendError }) => {
               <TextInput
                 ref={inputRef}
                 flex={1}
-                aria-label="Новое сообщение"
-                placeholder="Введите сообщение..."
+                aria-label={t("messages.inputLabel")}
+                placeholder={t("messages.inputPlaceholder")}
                 value={body}
                 disabled={isSending}
                 onChange={(event) => setBody(event.currentTarget.value)}
               />
               <Button type="submit" disabled={!body.trim() || isSending} loading={isSending}>
-                Отправить
+                {t("messages.send")}
               </Button>
             </Group>
           </form>

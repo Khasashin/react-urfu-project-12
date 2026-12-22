@@ -1,10 +1,12 @@
 import { Anchor, Button, Container, Group, Paper } from "@mantine/core";
 import { useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import useAuthStore from "../store/useAuthStore.js";
 import useUiStore from "../store/useUiStore.js";
 
 const Layout = ({ children }) => {
+  const { t } = useTranslation();
   const token = useAuthStore((state) => state.token);
   const logout = useAuthStore((state) => state.logout);
   const setCurrentChannelId = useUiStore((state) => state.setCurrentChannelId);
@@ -24,11 +26,11 @@ const Layout = ({ children }) => {
         <Container size="lg" py="sm">
           <Group justify="space-between">
             <Anchor component={Link} to="/" fw={700} fz="lg" c="dark" underline="never">
-              Hexlet Chat
+              {t("header.title")}
             </Anchor>
             {token && (
               <Button variant="outline" size="xs" onClick={handleLogout}>
-                Выйти
+                {t("header.logout")}
               </Button>
             )}
           </Group>
