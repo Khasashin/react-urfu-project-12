@@ -32,10 +32,14 @@ const ChannelsList = ({ channels, activeChannelId, onSelect, onAdd, onRename, on
                   color={color}
                   justify="flex-start"
                   fullWidth
-                  styles={{ label: { overflow: "hidden", textOverflow: "ellipsis" } }}
+                  leftSection="#"
+                  styles={{
+                    section: { marginInlineEnd: 4 },
+                    label: { overflow: "hidden", textOverflow: "ellipsis" },
+                  }}
                   onClick={() => onSelect(channel.id)}
                 >
-                  {`# ${channel.name}`}
+                  {channel.name}
                 </Button>
               );
             }
@@ -48,13 +52,15 @@ const ChannelsList = ({ channels, activeChannelId, onSelect, onAdd, onRename, on
                   justify="flex-start"
                   flex={1}
                   miw={0}
+                  leftSection="#"
                   styles={{
                     root: { borderTopRightRadius: 0, borderBottomRightRadius: 0 },
+                    section: { marginInlineEnd: 4 },
                     label: { overflow: "hidden", textOverflow: "ellipsis" },
                   }}
                   onClick={() => onSelect(channel.id)}
                 >
-                  {`# ${channel.name}`}
+                  {channel.name}
                 </Button>
                 <Menu position="bottom-end" withinPortal>
                   <Menu.Target>
