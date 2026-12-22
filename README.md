@@ -11,7 +11,8 @@
 ## Стек
 
 - React, Vite, React Router
-- Mantine, @mantine/form
+- Mantine, @mantine/form, @mantine/notifications
+- Zustand, TanStack Query, i18next, leo-profanity, Sentry
 - Socket.IO, @hexlet/chat-server
 - oxlint / oxfmt, Vitest
 
@@ -22,6 +23,8 @@ git clone https://github.com/Khasashin/react-urfu-project-12.git
 cd react-urfu-project-12
 npm ci
 ```
+
+Для отправки ошибок в Sentry задайте переменную окружения `VITE_SENTRY_DSN` (см. `.env.example`) при сборке.
 
 ## Использование
 

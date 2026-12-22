@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/react";
 import { QueryClient } from "@tanstack/react-query";
 import i18next from "i18next";
 import { I18nextProvider, initReactI18next } from "react-i18next";
@@ -15,6 +16,14 @@ const init = async (socket) => {
       escapeValue: false,
     },
   });
+
+  const dsn = import.meta.env.VITE_SENTRY_DSN;
+  if (typeof window !== "undefined" && dsn) {
+    Sentry.init({
+      dsn,
+      environment: import.meta.env.MODE,
+    });
+  }
 
   const queryClient = new QueryClient();
 
@@ -58,9 +67,11 @@ const init = async (socket) => {
   });
 
   return (
-    <I18nextProvider i18n={i18n}>
-      <App queryClient={queryClient} />
-    </I18nextProvider>
+    <Sentry.ErrorBoundary fallback={<p>{i18n.t("errors.unexpected")}</p>}>
+      <I18nextProvider i18n={i18n}>
+        <App queryClient={queryClient} />
+      </I18nextProvider>
+    </Sentry.ErrorBoundary>
   );
 };
 

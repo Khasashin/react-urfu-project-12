@@ -63,6 +63,7 @@ export default {
     errors: {
       network: "Ошибка соединения",
       loadFailed: "Ошибка загрузки данных",
+      unexpected: "Произошла непредвиденная ошибка",
     },
     notifications: {
       channelCreated: "Канал создан",
