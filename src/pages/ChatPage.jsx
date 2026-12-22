@@ -1,8 +1,16 @@
 import { Alert, Center, Container, Grid, Loader } from "@mantine/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { fetchChannels, fetchMessages, sendMessage } from "../api/chat.js";
+import {
+  addChannel,
+  fetchChannels,
+  fetchMessages,
+  removeChannel,
+  renameChannel,
+  sendMessage,
+} from "../api/chat.js";
 import { HttpError } from "../api/client.js";
+import ChannelModal from "../components/ChannelModal.jsx";
 import ChannelsList from "../components/ChannelsList.jsx";
 import MessagesBox from "../components/MessagesBox.jsx";
 import useAuthStore from "../store/useAuthStore.js";
@@ -14,6 +22,9 @@ const ChatPage = () => {
   const logout = useAuthStore((state) => state.logout);
   const currentChannelId = useUiStore((state) => state.currentChannelId);
   const setCurrentChannelId = useUiStore((state) => state.setCurrentChannelId);
+  const modal = useUiStore((state) => state.modal);
+  const openModal = useUiStore((state) => state.openModal);
+  const closeModal = useUiStore((state) => state.closeModal);
   const queryClient = useQueryClient();
 
   const channelsQuery = useQuery({
@@ -37,6 +48,46 @@ const ChatPage = () => {
         }
         return [...old, message];
       });
+    },
+  });
+
+  const addChannelMutation = useMutation({
+    mutationFn: (name) => addChannel(token, name),
+    onSuccess: (channel) => {
+      queryClient.setQueryData(["channels"], (old = []) => {
+        if (old.some((item) => item.id === channel.id)) {
+          return old;
+        }
+        return [...old, channel];
+      });
+      setCurrentChannelId(channel.id);
+      closeModal();
+    },
+  });
+
+  const renameChannelMutation = useMutation({
+    mutationFn: ({ id, name }) => renameChannel(token, { id, name }),
+    onSuccess: (channel) => {
+      queryClient.setQueryData(["channels"], (old = []) =>
+        old.map((item) => (item.id === channel.id ? channel : item)),
+      );
+      closeModal();
+    },
+  });
+
+  const removeChannelMutation = useMutation({
+    mutationFn: (id) => removeChannel(token, id),
+    onSuccess: (_data, id) => {
+      const remaining =
+        queryClient.getQueryData(["channels"])?.filter((item) => item.id !== id) ?? [];
+      queryClient.setQueryData(["channels"], remaining);
+      queryClient.setQueryData(["messages"], (old = []) =>
+        old.filter((message) => message.channelId !== id),
+      );
+      if (currentChannelId === id) {
+        setCurrentChannelId(remaining[0]?.id ?? null);
+      }
+      closeModal();
     },
   });
 
@@ -73,8 +124,23 @@ const ChatPage = () => {
     ? messages.filter((message) => message.channelId === activeChannel.id)
     : [];
 
+  const handleCloseModal = () => {
+    addChannelMutation.reset();
+    renameChannelMutation.reset();
+    removeChannelMutation.reset();
+    closeModal();
+  };
+
   const handleSend = (body) =>
     sendMessageMutation.mutateAsync({ body, channelId: activeChannel.id });
+
+  const isModalPending =
+    addChannelMutation.isPending ||
+    renameChannelMutation.isPending ||
+    removeChannelMutation.isPending;
+
+  const modalError =
+    addChannelMutation.error || renameChannelMutation.error || removeChannelMutation.error;
 
   return (
     <Container size="lg" py="md">
@@ -84,6 +150,9 @@ const ChatPage = () => {
             channels={channels}
             activeChannelId={activeChannel?.id ?? null}
             onSelect={setCurrentChannelId}
+            onAdd={() => openModal("add")}
+            onRename={(id) => openModal("rename", id)}
+            onRemove={(id) => openModal("remove", id)}
           />
         </Grid.Col>
         <Grid.Col span={{ base: 8, md: 9 }} h="100%">
@@ -96,6 +165,16 @@ const ChatPage = () => {
           />
         </Grid.Col>
       </Grid>
+      <ChannelModal
+        modal={modal}
+        channels={channels}
+        onClose={handleCloseModal}
+        onAdd={(name) => addChannelMutation.mutateAsync(name).catch(() => {})}
+        onRename={(id, name) => renameChannelMutation.mutateAsync({ id, name }).catch(() => {})}
+        onRemove={(id) => removeChannelMutation.mutateAsync(id).catch(() => {})}
+        isPending={isModalPending}
+        error={modalError}
+      />
     </Container>
   );
 };
