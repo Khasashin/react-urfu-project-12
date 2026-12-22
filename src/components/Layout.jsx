@@ -2,8 +2,7 @@ import { Anchor, Button, Container, Group, Paper } from "@mantine/core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
-import useAuthStore from "../store/useAuthStore.js";
-import useUiStore from "../store/useUiStore.js";
+import { useAuthStore, useUiStore } from "../store/StoreProvider.jsx";
 
 const Layout = ({ children }) => {
   const { t } = useTranslation();

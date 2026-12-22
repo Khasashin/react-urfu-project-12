@@ -15,8 +15,7 @@ import { HttpError } from "../api/client.js";
 import ChannelModal from "../components/ChannelModal.jsx";
 import ChannelsList from "../components/ChannelsList.jsx";
 import MessagesBox from "../components/MessagesBox.jsx";
-import useAuthStore from "../store/useAuthStore.js";
-import useUiStore from "../store/useUiStore.js";
+import { useAuthStore, useUiStore } from "../store/StoreProvider.jsx";
 import { cleanText } from "../utils/profanity.js";
 
 const ChatPage = () => {

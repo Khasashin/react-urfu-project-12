@@ -13,7 +13,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { HttpError, request } from "../api/client.js";
-import useAuthStore from "../store/useAuthStore.js";
+import { useAuthStore } from "../store/StoreProvider.jsx";
 
 const SignupPage = () => {
   const { t } = useTranslation();

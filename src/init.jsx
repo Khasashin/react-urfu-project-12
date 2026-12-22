@@ -1,10 +1,12 @@
+import { notifications } from "@mantine/notifications";
 import * as Sentry from "@sentry/react";
 import { QueryClient } from "@tanstack/react-query";
 import i18next from "i18next";
 import { I18nextProvider, initReactI18next } from "react-i18next";
 import App from "./components/App.jsx";
 import resources from "./locales/index.js";
-import useUiStore from "./store/useUiStore.js";
+import createAuthStore from "./store/useAuthStore.js";
+import createUiStore from "./store/useUiStore.js";
 
 const init = async (socket) => {
   const i18n = i18next.createInstance();
@@ -25,7 +27,13 @@ const init = async (socket) => {
     });
   }
 
+  if (typeof window !== "undefined") {
+    notifications.clean();
+  }
+
   const queryClient = new QueryClient();
+  const authStore = createAuthStore();
+  const uiStore = createUiStore();
 
   socket.on("newMessage", (message) => {
     queryClient.setQueryData(["messages"], (old = []) => {
@@ -60,7 +68,7 @@ const init = async (socket) => {
       old.filter((message) => message.channelId !== id),
     );
 
-    const { currentChannelId, setCurrentChannelId } = useUiStore.getState();
+    const { currentChannelId, setCurrentChannelId } = uiStore.getState();
     if (currentChannelId === id) {
       setCurrentChannelId(remaining[0]?.id ?? null);
     }
@@ -69,7 +77,7 @@ const init = async (socket) => {
   return (
     <Sentry.ErrorBoundary fallback={<p>{i18n.t("errors.unexpected")}</p>}>
       <I18nextProvider i18n={i18n}>
-        <App queryClient={queryClient} />
+        <App queryClient={queryClient} authStore={authStore} uiStore={uiStore} />
       </I18nextProvider>
     </Sentry.ErrorBoundary>
   );
