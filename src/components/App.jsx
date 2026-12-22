@@ -1,5 +1,7 @@
 import { MantineProvider } from "@mantine/core";
 import "@mantine/core/styles.css";
+import { Notifications } from "@mantine/notifications";
+import "@mantine/notifications/styles.css";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, MemoryRouter, Route, Routes } from "react-router-dom";
 import ChatPage from "../pages/ChatPage.jsx";
@@ -14,6 +16,7 @@ const Router = typeof window === "undefined" ? MemoryRouter : BrowserRouter;
 const App = ({ queryClient }) => (
   <QueryClientProvider client={queryClient}>
     <MantineProvider>
+      <Notifications position="top-right" />
       <Router>
         <Layout>
           <Routes>

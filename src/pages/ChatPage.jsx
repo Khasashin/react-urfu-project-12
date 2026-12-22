@@ -1,6 +1,8 @@
 import { Alert, Center, Container, Grid, Loader } from "@mantine/core";
+import { notifications } from "@mantine/notifications";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import {
   addChannel,
   fetchChannels,
@@ -12,7 +14,6 @@ import {
 import { HttpError } from "../api/client.js";
 import ChannelModal from "../components/ChannelModal.jsx";
 import ChannelsList from "../components/ChannelsList.jsx";
-import { useTranslation } from "react-i18next";
 import MessagesBox from "../components/MessagesBox.jsx";
 import useAuthStore from "../store/useAuthStore.js";
 import useUiStore from "../store/useUiStore.js";
@@ -28,6 +29,14 @@ const ChatPage = () => {
   const openModal = useUiStore((state) => state.openModal);
   const closeModal = useUiStore((state) => state.closeModal);
   const queryClient = useQueryClient();
+
+  const notifyError = (message) => {
+    notifications.show({ message, color: "red" });
+  };
+
+  const notifySuccess = (message) => {
+    notifications.show({ message, color: "green" });
+  };
 
   const channelsQuery = useQuery({
     queryKey: ["channels"],
@@ -51,6 +60,9 @@ const ChatPage = () => {
         return [...old, message];
       });
     },
+    onError: () => {
+      notifyError(t("errors.network"));
+    },
   });
 
   const addChannelMutation = useMutation({
@@ -64,6 +76,10 @@ const ChatPage = () => {
       });
       setCurrentChannelId(channel.id);
       closeModal();
+      notifySuccess(t("notifications.channelCreated"));
+    },
+    onError: () => {
+      notifyError(t("errors.network"));
     },
   });
 
@@ -74,6 +90,10 @@ const ChatPage = () => {
         old.map((item) => (item.id === channel.id ? channel : item)),
       );
       closeModal();
+      notifySuccess(t("notifications.channelRenamed"));
+    },
+    onError: () => {
+      notifyError(t("errors.network"));
     },
   });
 
@@ -90,16 +110,25 @@ const ChatPage = () => {
         setCurrentChannelId(remaining[0]?.id ?? null);
       }
       closeModal();
+      notifySuccess(t("notifications.channelRemoved"));
+    },
+    onError: () => {
+      notifyError(t("errors.network"));
     },
   });
 
   const error = channelsQuery.error || messagesQuery.error;
 
   useEffect(() => {
+    if (!error) {
+      return;
+    }
     if (error instanceof HttpError && error.status === 401) {
       logout();
+      return;
     }
-  }, [error, logout]);
+    notifications.show({ message: t("errors.loadFailed"), color: "red" });
+  }, [error, logout, t]);
 
   if (channelsQuery.isLoading || messagesQuery.isLoading) {
     return (

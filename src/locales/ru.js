@@ -64,5 +64,10 @@ export default {
       network: "Ошибка соединения",
       loadFailed: "Ошибка загрузки данных",
     },
+    notifications: {
+      channelCreated: "Канал создан",
+      channelRenamed: "Канал переименован",
+      channelRemoved: "Канал удалён",
+    },
   },
 };
