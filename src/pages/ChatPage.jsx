@@ -17,6 +17,7 @@ import ChannelsList from "../components/ChannelsList.jsx";
 import MessagesBox from "../components/MessagesBox.jsx";
 import useAuthStore from "../store/useAuthStore.js";
 import useUiStore from "../store/useUiStore.js";
+import { cleanText } from "../utils/profanity.js";
 
 const ChatPage = () => {
   const { t } = useTranslation();
@@ -51,7 +52,8 @@ const ChatPage = () => {
   });
 
   const sendMessageMutation = useMutation({
-    mutationFn: ({ body, channelId }) => sendMessage(token, { body, channelId, username }),
+    mutationFn: ({ body, channelId }) =>
+      sendMessage(token, { body: cleanText(body), channelId, username }),
     onSuccess: (message) => {
       queryClient.setQueryData(["messages"], (old = []) => {
         if (old.some((item) => item.id === message.id)) {
@@ -66,7 +68,7 @@ const ChatPage = () => {
   });
 
   const addChannelMutation = useMutation({
-    mutationFn: (name) => addChannel(token, name),
+    mutationFn: (name) => addChannel(token, cleanText(name)),
     onSuccess: (channel) => {
       queryClient.setQueryData(["channels"], (old = []) => {
         if (old.some((item) => item.id === channel.id)) {
@@ -84,7 +86,7 @@ const ChatPage = () => {
   });
 
   const renameChannelMutation = useMutation({
-    mutationFn: ({ id, name }) => renameChannel(token, { id, name }),
+    mutationFn: ({ id, name }) => renameChannel(token, { id, name: cleanText(name) }),
     onSuccess: (channel) => {
       queryClient.setQueryData(["channels"], (old = []) =>
         old.map((item) => (item.id === channel.id ? channel : item)),
