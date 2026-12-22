@@ -65,6 +65,7 @@ const LoginPage = () => {
               placeholder={t("login.username")}
               autoComplete="username"
               required
+              withAsterisk={false}
               error={Boolean(authError)}
               disabled={isSubmitting}
               {...form.getInputProps("username")}
@@ -76,6 +77,7 @@ const LoginPage = () => {
               placeholder={t("login.password")}
               autoComplete="current-password"
               required
+              withAsterisk={false}
               error={Boolean(authError)}
               disabled={isSubmitting}
               {...form.getInputProps("password")}
