@@ -1,12 +1,44 @@
-import { Box, Button, Flex, Group, Paper, ScrollArea, Stack, Text, TextInput } from "@mantine/core";
-import { useState } from "react";
+import {
+  Alert,
+  Box,
+  Button,
+  Flex,
+  Group,
+  Paper,
+  ScrollArea,
+  Stack,
+  Text,
+  TextInput,
+} from "@mantine/core";
+import { useEffect, useRef, useState } from "react";
 
-const MessagesBox = ({ channel, messages }) => {
+const MessagesBox = ({ channel, messages, onSend, isSending, sendError }) => {
   const [body, setBody] = useState("");
+  const inputRef = useRef(null);
+  const endRef = useRef(null);
 
-  const handleSubmit = (event) => {
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, [channel?.id]);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages.length]);
+
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    setBody("");
+    const trimmed = body.trim();
+    if (!trimmed || !channel) {
+      return;
+    }
+
+    try {
+      await onSend(trimmed);
+      setBody("");
+      inputRef.current?.focus();
+    } catch {
+      inputRef.current?.focus();
+    }
   };
 
   return (
@@ -28,19 +60,27 @@ const MessagesBox = ({ channel, messages }) => {
                 {`: ${message.body}`}
               </Text>
             ))}
+            <div ref={endRef} />
           </Stack>
         </ScrollArea>
         <Box p="md" style={{ borderTop: "1px solid var(--mantine-color-gray-3)" }}>
+          {sendError && (
+            <Alert color="red" variant="light" mb="xs" role="alert">
+              Ошибка соединения
+            </Alert>
+          )}
           <form onSubmit={handleSubmit}>
             <Group gap="xs" wrap="nowrap">
               <TextInput
+                ref={inputRef}
                 flex={1}
                 aria-label="Новое сообщение"
                 placeholder="Введите сообщение..."
                 value={body}
+                disabled={isSending}
                 onChange={(event) => setBody(event.currentTarget.value)}
               />
-              <Button type="submit" disabled={!body.trim()}>
+              <Button type="submit" disabled={!body.trim() || isSending} loading={isSending}>
                 Отправить
               </Button>
             </Group>
