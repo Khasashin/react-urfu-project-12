@@ -6,24 +6,29 @@
 
 Учебный проект Хекслета: https://ru.hexlet.io/
 Как это должно работать: https://files.hexlet.app/a/ose685
-
+Демо: https://react-urfu-project-12-7mvu.onrender.com
 
 ## Стек
 
-- JavaScript
+- React, Vite, React Router
+- Mantine, @mantine/form
+- Socket.IO, @hexlet/chat-server
+- oxlint / oxfmt, Vitest
 
 ## Установка
-
-<!-- Опишите установку: клонирование, зависимости, переменные окружения -->
 
 ```bash
 git clone https://github.com/Khasashin/react-urfu-project-12.git
 cd react-urfu-project-12
+npm ci
 ```
 
 ## Использование
 
-<!-- Добавьте примеры запуска и запись asciinema — именно это смотрит работодатель -->
+```bash
+make build
+make start
+```
 
 ---
 
